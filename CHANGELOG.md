@@ -1,6 +1,6 @@
 # Changelog
 
-# future
+# v1.1.1
 ## Improvements
 - Optimize concatenation.
 
