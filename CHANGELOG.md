@@ -1,5 +1,9 @@
 # Changelog
 
+# future
+## Improvements
+- Optimize concatenation.
+
 # v1.1.0
 - Fix `to_case` insude `place` macro.
 - Add `Ada_Case`.

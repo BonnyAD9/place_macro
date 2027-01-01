@@ -3,6 +3,7 @@ use proc_macro2::{
     Delimiter, Group, Ident, Literal, Punct, Spacing, Span, TokenStream,
     TokenTree,
 };
+use std::fmt::Write;
 
 macro_rules! check_comma {
     ($stream:expr, $pos:expr) => {
@@ -298,26 +299,36 @@ fn token_concat(input: TokenStream) -> String {
         if let Some(t) = i.next() {
             match t {
                 TokenTree::Group(g) => input.push(g.stream().into_iter()),
-                TokenTree::Ident(i) => res += &i.to_string(),
+                TokenTree::Ident(i) => _ = write!(res, "{i}"),
                 TokenTree::Punct(_) => {}
                 TokenTree::Literal(l) => match litrs::Literal::from(l) {
-                    litrs::Literal::Bool(v) => res += &v.value().to_string(),
+                    litrs::Literal::Bool(v) => {
+                        _ = write!(res, "{}", v.value())
+                    }
                     litrs::Literal::Integer(v) => {
                         if let Some(v) = v.value::<u128>() {
-                            res += &v.to_string()
+                            _ = write!(res, "{v}");
                         } else {
                             panic!("Integer is too large");
                         }
                     }
                     litrs::Literal::Float(v) => {
-                        let n: f64 = v.number_part().parse().unwrap();
-                        res += &n.to_string()
+                        if let Some(v) = v.value::<f64>() {
+                            _ = write!(res, "{v}");
+                        } else {
+                            panic!("Float too large.")
+                        }
                     }
-                    litrs::Literal::Char(v) => res.push(v.value()),
-                    litrs::Literal::String(v) => res += &v.into_value(),
-                    litrs::Literal::Byte(v) => res += &v.to_string(),
-                    litrs::Literal::ByteString(v) => res += &v.to_string(),
-                    litrs::Literal::CString(v) => res += &v.to_string(),
+                    litrs::Literal::Char(v) => {
+                        _ = write!(res, "{}", v.value())
+                    }
+                    litrs::Literal::String(v) => {
+                        _ = write!(res, "{}", v.value())
+                    }
+                    litrs::Literal::Byte(v) => _ = write!(res, "{v}"),
+                    litrs::Literal::ByteString(v) => _ = write!(res, "{v}"),
+                    litrs::Literal::CString(v) => _ = write!(res, "{v}"),
+                    v => _ = write!(res, "{v}"),
                 },
             }
         } else {
@@ -448,7 +459,7 @@ pub fn place(input: TokenStream) -> TokenStream {
                 TokenTree::Literal(Literal::string(name.trim_matches('_'))),
                 TokenTree::Punct(Punct::new(',', Spacing::Alone)),
             ]);
-            s.extend(g.stream().into_iter());
+            s.extend(g.stream());
             input.push((s.into_iter(), Some(m), g.delimiter()));
             res.push(TokenStream::new());
         } else {
