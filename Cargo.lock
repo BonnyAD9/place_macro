@@ -22,14 +22,14 @@ dependencies = [
 
 [[package]]
 name = "place_macro"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "place_macro_proc",
 ]
 
 [[package]]
 name = "place_macro_core"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "convert_case",
  "litrs",
@@ -38,7 +38,7 @@ dependencies = [
 
 [[package]]
 name = "place_macro_proc"
-version = "1.1.0"
+version = "1.1.1"
 dependencies = [
  "place_macro_core",
  "proc-macro2",
